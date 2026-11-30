@@ -85,44 +85,95 @@ animalTile('sheepWool','#e4e0d4',r=>{for(let i=0;i<12;i++){let x=(i*7)%15,y=(i*1
 animalTile('pigSnout','#d9939c',r=>{r(3,5,3,5,'#98545e');r(10,5,3,5,'#98545e');r(1,0,14,2,'#f0b0b6');});
 animalTile('cowMuzzle','#b49a88',r=>{r(2,4,3,3,'#695047');r(11,4,3,3,'#695047');r(4,12,8,1,'#846c60');});
 
+animalTile('sheepSkin','#b29b85',r=>{r(2,3,3,2,'#d0b9a0');r(9,11,5,2,'#9b836e');});
+animalTile('sheepMask','#b8a38e',r=>{r(0,0,16,4,'#e8e3d8');r(1,5,4,3,'#eee9df');r(11,5,4,3,'#eee9df');r(3,5,2,3,'#26211e');r(11,5,2,3,'#26211e');r(4,10,8,4,'#d9a6a0');r(6,12,4,1,'#8f615e');});
+animalTile('sheepLeg','#98816c',r=>{r(0,0,16,6,'#e1ddd0');r(0,13,16,3,'#61544a');});
+animalTile('furDark','#615345',r=>{for(let i=0;i<8;i++)r(i*2,(i*5)%12,1,4,'#776653');});
+animalTile('furCream','#e3d8bc',r=>{for(let i=0;i<8;i++)r(i*2,(i*7)%12,1,3,'#c7b99e');});
+animalTile('earPink','#bc9085',r=>{r(2,2,12,11,'#d9aaa0');r(3,3,10,8,'#c79a91');});
+animalTile('mushCap','#af4033',r=>{r(2,2,3,3,'#f1e5d3');r(10,7,3,3,'#f1e5d3');r(5,12,2,2,'#f1e5d3');});
+animalTile('pandaFur','#e6e1d4',r=>{r(0,0,16,2,'#d1ccbf');});
+animalTile('pandaMask','#e6e1d4',r=>{r(1,4,5,6,'#36322e');r(10,4,5,6,'#36322e');r(3,5,2,2,'#fff');r(11,5,2,2,'#fff');r(6,11,4,3,'#34312c');});
+animalTile('snifferBack','#627c38',r=>{for(let i=0;i<4;i++){r(i*4,0,2,16,'#83964b');r(i*4+2,0,1,16,'#455b2c');}});
+animalTile('parrotWing','#ad2936',r=>{r(0,5,16,4,'#e4bf47');r(0,9,16,7,'#395d9f');r(0,13,16,3,'#294573');});
+
 let mobs=[],mobTime=0;const mobBuffer=gl.createBuffer();
 const animalSpecies={
 cow:[1,.68,1.12,.58,.56,.58,.45,'hoof'],pig:[.8,.72,1.05,.62,.57,.56,.32,'pink'],sheep:[.9,.78,1.12,.48,.54,.53,.44,'muzzle'],chicken:[.48,.65,.78,.46,.55,.45,.35,'beak'],horse:[1.3,.66,1.28,.40,.48,.58,.67,'hoof'],donkey:[1.13,.65,1.18,.40,.48,.53,.59,'hoof'],goat:[.95,.62,.98,.42,.48,.50,.48,'hoof'],rabbit:[.43,.65,.78,.52,.48,.49,.29,'rabbit'],fox:[.65,.48,1.15,.54,.50,.53,.35,'black'],wolf:[.78,.55,1.15,.53,.55,.55,.47,'wolf'],cat:[.58,.48,.99,.49,.52,.49,.34,'cat'],llama:[1.15,.68,1.10,.38,.46,.47,.65,'hoof'],camel:[1.52,.72,1.25,.37,.45,.52,.75,'hoof'],panda:[1.15,.84,1.12,.68,.63,.62,.33,'black'],polarBear:[1.35,.75,1.25,.55,.50,.62,.47,'white'],mooshroom:[1,.68,1.12,.58,.56,.58,.45,'hoof'],turtle:[.65,.95,1.2,.35,.36,.44,.13,'turtle'],bee:[.47,.65,.85,.64,.62,.45,.12,'black'],parrot:[.44,.52,.58,.49,.58,.48,.23,'black'],armadillo:[.55,.76,.94,.37,.42,.45,.23,'armadillo'],ocelot:[.64,.49,1.05,.48,.49,.48,.36,'ocelot'],sniffer:[1.48,.93,1.25,.65,.58,.62,.38,'sniffer'],frog:[.47,.95,.85,.68,.48,.52,.15,'frog']};
 function animalHabitat(x,z){let biome=terrain(Math.floor(x),Math.floor(z))[1];return biome==='Desert'?['camel','rabbit','armadillo']:biome==='Snowlands'?['polarBear','rabbit','wolf','goat']:biome==='Taiga'?['fox','wolf','rabbit','sheep']:biome==='Swamp'?['frog','pig','turtle','chicken']:biome==='Forest'?['cow','pig','chicken','wolf','fox','bee','cat','ocelot','parrot','rabbit']:biome==='Cherry Grove'?['sheep','bee','rabbit','pig','chicken']:['cow','pig','sheep','chicken','horse','donkey','goat','llama','rabbit','bee','cat','armadillo'];}
 function updateMobs(dt){if(!active)return;mobTime+=dt;mobs=mobs.filter(m=>Math.hypot(m.x-p.x,m.z-p.z)<42);if(realm!=='Overworld')return;if(mobTime>1.2){mobTime=0;if(mobs.length<22){for(let j=0;j<8;j++){let ang=Math.random()*Math.PI*2,r=8+Math.random()*20,x=p.x+Math.cos(ang)*r,z=p.z+Math.sin(ang)*r,y=surface(x,z),id=get(Math.floor(x),y-1,Math.floor(z));if(![1,4,15,37,51].includes(id)||get(Math.floor(x),y,Math.floor(z)))continue;let pool=animalHabitat(x,z),kind=pool[Math.floor(Math.random()*pool.length)];mobs.push({x,y,z,kind,a:Math.random()*6.28,target:Math.random()*6.28,walk:0,change:0,phase:Math.random()*6,idle:Math.random()*6});break;}}}for(let m of mobs){m.idle+=dt;m.change-=dt;if(m.change<=0){m.change=1.4+Math.random()*4;m.target=m.a+(Math.random()-.5)*3.5;m.walk=Math.random()>.32?1:0;}let diff=Math.atan2(Math.sin(m.target-m.a),Math.cos(m.target-m.a));m.a+=Math.max(-dt*3,Math.min(dt*3,diff));let speed=['horse','fox','rabbit','ocelot'].includes(m.kind)?1.25:m.kind==='turtle'?.28:.68;let x=m.x+Math.sin(m.a)*dt*speed*m.walk,z=m.z+Math.cos(m.a)*dt*speed*m.walk;if(!m.walk)continue;let y=surface(x,z),ground=get(Math.floor(x),y-1,Math.floor(z));if(Math.abs(y-m.y)<=1&&[1,4,15,37,51].includes(ground)){m.x=x;m.z=z;m.y=y;m.phase+=dt*speed*9;}else{m.target=m.a+1.8;m.change=.8;}}}
-function drawMobs(){let out=[];function part(m,x,y,z,w,h,d,key,rot=0,head=false){let cs=Math.cos(m.a),sn=Math.sin(m.a),cr=Math.cos(rot),sr=Math.sin(rot);for(let [n,v,shade] of faces)for(let j of [0,1,2,0,2,3]){let tile=(key==='chickenFaceNew'?(n[2]===1?mobTiles.chickenFaceNew:n[0]?mobTiles.chickenSideNew:mobTiles.chickenFeather):mobTiles[key+(head&&n[2]===1?'Face':'')])||mobTiles[key]||mobTiles.white;let vx=x+v[j][0]*w,dy=(v[j][1]-1)*h,dz=(v[j][2]-.5)*d,vy=y+h+dy*cr-dz*sr,vz=z+d*.5+dy*sr+dz*cr;let u=n[0]?v[j][2]:v[j][0],vv=n[1]?v[j][2]:1-v[j][1];out.push(m.x+vx*cs+vz*sn,m.y+vy,m.z-vx*sn+vz*cs,shade,(tile[0]+.5+u*15)/2048,(tile[1]+.5+vv*15)/2048);}}
-for(let m of mobs){let k=m.kind;
-if(k==='chicken'){
-const q=(x,y,z,w,h,d,key,rot=0)=>part(m,x,y,z,w,h,d,key,rot,false);
-const step=Math.sin(m.phase)*.48*m.walk,headBob=Math.sin(m.phase*2)*.018*m.walk;
-q(-.19,.24,-.26,.38,.32,.46,'chickenFeather');
-q(-.12,.46,.10,.24,.29,.23,'chickenFaceNew');
-q(-.15,.50+headBob,.32,.30,.085,.12,'chickenBill');
-q(-.065,.40,.30,.13,.10,.05,'red');
-q(-.245,.28,-.20,.060,.23,.36,'chickenWing',Math.sin(m.idle*4)*.045);
-q(.185,.28,-.20,.060,.23,.36,'chickenWing',-Math.sin(m.idle*4)*.045);
-q(-.12,0,-.035,.055,.25,.055,'chickenFoot',step);
-q(.065,0,-.035,.055,.25,.055,'chickenFoot',-step);
-q(-.15,.012,-.04,.12,.04,.15,'chickenFoot',step);
-q(.035,.012,-.04,.12,.04,.15,'chickenFoot',-step);
-q(-.14,.43,-.34,.28,.10,.12,'chickenFeather',-.24);
-continue;
+function drawMobs(){
+let out=[];
+function part(m,x,y,z,w,h,d,key,rot=0,head=false){
+let cs=Math.cos(m.a),sn=Math.sin(m.a),cr=Math.cos(rot),sr=Math.sin(rot);
+for(let [n,v,shade] of faces)for(let j of [0,1,2,0,2,3]){
+let name=key;
+if(key==='chickenFaceNew')name=n[2]===1?'chickenFaceNew':n[0]?'chickenSideNew':'chickenFeather';
+else if(key==='sheepMask')name=n[2]===1?'sheepMask':'sheepSkin';
+else if(key==='pandaMask')name=n[2]===1?'pandaMask':'pandaFur';
+else if(head&&n[2]===1&&mobTiles[key+'Face'])name=key+'Face';
+let tile=mobTiles[name]||mobTiles.white;
+let vx=x+v[j][0]*w,dy=(v[j][1]-1)*h,dz=(v[j][2]-.5)*d,vy=y+h+dy*cr-dz*sr,vz=z+d*.5+dy*sr+dz*cr;
+let u=n[0]?v[j][2]:v[j][0],vv=n[1]?v[j][2]:1-v[j][1];
+out.push(m.x+vx*cs+vz*sn,m.y+vy,m.z-vx*sn+vz*cs,shade,(tile[0]+.5+u*15)/2048,(tile[1]+.5+vv*15)/2048);
+}}
+for(let m of mobs){
+let k=m.kind,bob=k==='bee'?.65+Math.sin(m.idle*5)*.12:(k==='rabbit'||k==='frog')?Math.abs(Math.sin(m.phase))*.09*m.walk:0;
+const q=(x,y,z,w,h,d,key,rot=0,head=false)=>part(m,x,y+bob,z,w,h,d,key,rot,head);
+const box=(w,y,z,h,d,key,rot=0,head=false)=>q(-w/2,y,z,w,h,d,key,rot,head);
+const step=(i)=>Math.sin(m.phase+(i===0||i===3?0:Math.PI))*.38*m.walk;
+const legs=(width,front,back,h,lw,depth,key)=>{for(let i=0;i<4;i++)q((i%2?1:-1)*width-lw/2,0,i<2?front:back,lw,h,depth,key,step(i));};
+const eyes=(w,y,z,d)=>{for(let sign of [-1,1]){q(sign*(w/2+.001)-(sign<0?.012:0),y,z,.012,.055,d,'black');q(sign*(w/2+.014)-(sign<0?.006:0),y+.032,z+.012,.006,.019,.018,'white');}};
+const ears=(w,y,z,h,key)=>{for(let sign of [-1,1])q(sign*w-.055,y,z,.11,h,.11,key);};
+const tail=(y,z,w,h,d,key)=>box(w,y,z,h,d,key,Math.sin(m.idle*3)*.13);
+switch(k){
+case 'chicken':
+box(.38,.24,-.26,.32,.46,'chickenFeather');box(.24,.46,.10,.29,.23,'chickenFaceNew');box(.30,.50,.32,.085,.12,'chickenBill');box(.13,.40,.30,.10,.05,'red');
+q(-.245,.28,-.20,.060,.23,.36,'chickenWing');q(.185,.28,-.20,.060,.23,.36,'chickenWing');
+for(let i=0;i<2;i++){let x=i?.065:-.12;q(x,0,-.035,.055,.25,.055,'chickenFoot',step(i));q(x-.03,.005,-.04,.115,.04,.15,'chickenFoot',step(i));}tail(.43,-.34,.28,.10,.12,'chickenFeather');break;
+case 'sheep':
+box(.66,.47,-.58,.68,1.10,'sheepWool');box(.44,.83,.31,.46,.36,'sheepWool');box(.34,.79,.51,.35,.20,'sheepMask');eyes(.34,.98,.58,.07);
+q(-.28,1.06,.44,.13,.13,.19,'sheepSkin');q(.15,1.06,.44,.13,.13,.19,'sheepSkin');legs(.23,.26,-.46,.51,.15,.16,'sheepLeg');tail(.68,-.66,.18,.22,.11,'sheepWool');break;
+case 'cow':case 'mooshroom':
+box(.64,.49,-.56,.69,1.04,k);box(.52,.79,.37,.46,.43,k,0,true);box(.42,.78,.77,.20,.17,'cowMuzzle');eyes(.52,1.08,.61,.085);
+q(-.39,1.10,.48,.16,.15,.15,k);q(.23,1.10,.48,.16,.15,.15,k);ears(.19,1.23,.48,.17,'horn');legs(.22,.25,-.45,.52,.17,.17,k);for(let i=0;i<4;i++)q((i%2?1:-1)*.22-.085,0,i<2?.25:-.45,.17,.09,.17,'hoof',step(i));tail(.42,-.63,.09,.55,.09,'furDark');box(.26,.42,-.19,.12,.28,'pink');
+if(k==='mooshroom')for(let z of [-.33,.10,.45]){box(.07,1.17,z,.16,.07,'white');box(.27,1.31,z-.10,.10,.26,'mushCap');}break;
+case 'pig':
+box(.58,.29,-.50,.57,.92,'pig');box(.48,.43,.30,.43,.39,'pig',0,true);box(.34,.47,.66,.20,.15,'pigSnout');eyes(.48,.66,.51,.07);ears(.18,.81,.34,.15,'earPink');legs(.19,.24,-.39,.31,.15,.15,'pig');tail(.62,-.59,.09,.12,.11,'pink');box(.07,.70,-.62,.07,.07,'pink');break;
+case 'horse':case 'donkey':case 'llama':case 'camel':{
+let camel=k==='camel',llama=k==='llama',h=camel?.94:llama?.76:.70,w=camel?.73:.58,d=camel?1.42:1.10,top=h+.56;
+box(w,h,-d/2,.56,d,k);box(w*.53,h+.24,d*.22,.79,.35,k,-.29);box(.39,top+.34,d*.32,.43,.53,k,0,true);box(.32,top+.34,d*.32+.43,.22,.20,k==='donkey'?'furCream':k);eyes(.39,top+.58,d*.32+.28,.08);ears(.13,top+.72,d*.37,k==='donkey'?.32:.18,k);
+if(camel)box(.54,top-.04,-.30,.30,.60,k);
+if(!llama&&!camel)box(.12,top-.02,d*.14,.57,.17,'mane',-.2);
+legs(w*.34,d*.29,-d*.43,h+.04,.14,.16,k);for(let i=0;i<4;i++)q((i%2?1:-1)*w*.34-.074,0,i<2?d*.29:-d*.43,.148,.12,.17,'hoof',step(i));tail(h-.05,-d/2-.09,.14,.68,.16,k==='horse'?'mane':k);break;}
+case 'goat':
+box(.49,.46,-.49,.55,.88,'white');box(.34,.73,.31,.39,.36,'goat',0,true);box(.26,.74,.63,.18,.17,'furCream');eyes(.34,.95,.49,.07);ears(.12,1.10,.34,.30,'horn');box(.13,.55,.62,.23,.10,'white');legs(.16,.21,-.39,.49,.12,.13,'goat');tail(.78,-.58,.13,.18,.13,'white');break;
+case 'rabbit':
+box(.27,.16,-.24,.32,.43,'rabbit');box(.24,.36,.12,.26,.25,'rabbit',0,true);eyes(.24,.48,.25,.055);for(let sign of [-1,1]){q(sign*.075-.04,.59,.13,.08,.30,.09,'rabbit',-.12);q(sign*.075-.027,.64,.215,.054,.20,.014,'earPink',-.12);q(sign*.12-.075,.02,-.19,.15,.17,.25,'rabbit',step(sign>0?1:0));q(sign*.08-.04,0,.14,.08,.17,.09,'rabbit',step(sign>0?0:1));}tail(.22,-.32,.15,.14,.13,'furCream');break;
+case 'wolf':case 'fox':case 'cat':case 'ocelot':{
+let fox=k==='fox',cat=k==='cat'||k==='ocelot',w=cat?.31:fox?.35:.44,h=cat?.28:fox?.28:.40,d=cat?.74:fox?.80:.86,hw=cat?.31:fox?.34:.40;
+box(w,h,-d/2,.36,d,k);if(!cat)box(w+.06,h,.14,.40,.31,k);box(hw,h+.25,d*.31,.32,.34,k,0,true);box(hw*.64,h+.26,d*.31+.29,.17,.24,cat?k:'furCream');box(.13,h+.34,d*.31+.51,.08,.035,'black');eyes(hw,h+.44,d*.31+.20,.065);ears(hw*.36,h+.55,d*.33,.17,k);legs(w*.34,d*.25,-d*.41,h+.02,.09,.11,fox?'black':k);
+tail(h+.12,-d/2-(cat?.48:.56),cat?.09:fox?.23:.15,cat?.09:fox?.24:.15,cat?.50:.58,k);if(fox)box(.22,h+.12,-d/2-.58,.22,.18,'furCream');break;}
+case 'panda':case 'polarBear':{
+let panda=k==='panda',w=panda?.78:.80,h=panda?.34:.50;
+box(w,h,-.62,.69,1.20,panda?'pandaFur':'white');if(panda)box(w+.01,h,.08,.70,.36,'black');box(.65,h+.36,.36,.55,.50,panda?'pandaMask':'polarBear',0,true);box(.40,h+.37,.81,.24,.20,'white');box(.18,h+.48,1.00,.10,.035,'black');eyes(.65,h+.66,.65,.09);ears(.27,h+.85,.44,.17,panda?'black':'white');legs(.27,.27,-.50,h+.06,.25,.27,panda?'black':'white');tail(h+.25,-.71,.18,.18,.13,panda?'pandaFur':'white');break;}
+case 'turtle':
+box(.75,.11,-.52,.22,.98,'turtle');box(.83,.25,-.48,.25,.88,'shell');box(.65,.49,-.35,.07,.62,'shell');box(.26,.14,.45,.24,.35,'turtle',0,true);eyes(.26,.27,.67,.05);
+for(let i=0;i<4;i++)q(i%2?.31:-.61,.025,i<2?.20:-.43,.30,.09,.35,'turtle',step(i)*.3);tail(.13,-.65,.10,.08,.15,'turtle');break;
+case 'bee':{
+box(.40,.02,-.32,.40,.64,'bee');box(.39,.06,.26,.32,.09,'bee',0,true);eyes(.40,.22,.23,.08);for(let sign of [-1,1]){q(sign*.12-.025,.40,.23,.05,.19,.05,'black');q(sign*.21-(sign<0?.29:0),.38,-.15,.29,.035,.40,'wing',Math.sin(m.idle*35)*.45);for(let i=0;i<3;i++)q(sign*.14-.02,-.04,-.23+i*.15,.04,.09,.04,'black');}box(.06,.14,-.40,.06,.10,'black');break;}
+case 'parrot':
+box(.24,.20,-.18,.38,.34,'parrot');box(.25,.48,.07,.27,.24,'parrot',0,true);box(.13,.49,.28,.12,.09,'beak');eyes(.25,.63,.18,.05);for(let sign of [-1,1])q(sign*.125-(sign<0?.065:0),.21,-.20,.065,.32,.32,'parrotWing',Math.sin(m.idle*6)*.13);for(let i=0;i<2;i++)q(i?.05:-.10,0,0,.06,.21,.10,'hoof',step(i));box(.15,.13,-.49,.10,.36,'parrotWing',-.45);break;
+case 'armadillo':
+box(.43,.15,-.37,.37,.67,'armadillo');for(let i=0;i<3;i++)box(.47,.37,-.31+i*.19,.16,.16,'armadillo');box(.24,.20,.26,.23,.24,'armadillo',0,true);eyes(.24,.33,.39,.055);ears(.09,.41,.28,.10,'earPink');legs(.15,.18,-.28,.17,.10,.11,'armadillo');tail(.20,-.56,.11,.11,.25,'armadillo');break;
+case 'sniffer':
+box(1.02,.35,-.75,.73,1.42,'sniffer');box(1.10,.91,-.70,.28,1.25,'snifferBack');box(.80,.45,.48,.62,.55,'sniffer',0,true);box(.74,.44,.95,.32,.30,'beak');eyes(.80,.87,.81,.10);for(let i=0;i<6;i++)q((i%2?.33:-.33)-.12,0,-.57+Math.floor(i/2)*.48,.24,.39,.25,'sniffer',step(i%4));break;
+case 'frog':
+box(.42,.13,-.27,.26,.45,'frog');box(.45,.25,.03,.27,.32,'frog',0,true);box(.32,.23,.30,.13,.07,'furCream');for(let sign of [-1,1]){q(sign*.15-.075,.46,.13,.15,.13,.16,'frog');q(sign*.15-.045,.50,.275,.09,.075,.02,'black');q(sign*.24-.085,.02,-.21,.17,.17,.29,'frog',step(sign>0?1:0));q(sign*.16-.05,0,.16,.10,.15,.17,'frog');}break;
 }
-let [scale,w,d,hw,hh,hd,leg,feet]=animalSpecies[k]||animalSpecies.cow;let bob=k==='bee'?.65+Math.sin(m.idle*5)*.12:k==='rabbit'||k==='frog'?Math.abs(Math.sin(m.phase))*.12*m.walk:0;let f=(x,y,z,w,h,d,key,rot=0,head=false)=>part(m,x*scale,(y+bob)*scale,z*scale,w*scale,h*scale,d*scale,key,rot,head);let bird=k==='chicken'||k==='parrot',long=['horse','donkey','llama','camel'].includes(k),bodyH=bird?.62:k==='turtle'?.35:.54,top=leg+bodyH,headY=long?top+.22:leg+bodyH*.55;f(-w/2,leg,-d/2,w,bodyH,d,k==='turtle'?'shell':k);
-if(long){f(-hw*.37,top-.16,d*.24,hw*.74,.54,.29,k);if(k==='horse'||k==='donkey')f(-.055,top+.03,d*.15,.11,.45,.15,'mane');}
-f(-hw/2,headY,d*.34,hw,hh,hd,k,0,true);
-let front=d*.34+hd;if(k==='pig')f(-hw*.32,headY+.05,front-.02,hw*.64,.21,.13,'pigSnout',0,false);else if(bird){f(-.10,headY+.1,front-.02,.20,.13,.16,'beak');if(k==='chicken')f(-.055,headY-.02,front-.05,.11,.15,.07,'red');}else if(!['bee','frog','turtle'].includes(k)){f(-hw*.34,headY+.025,front-.03,hw*.68,.17,.14,['cow','mooshroom'].includes(k)?'cowMuzzle':['wolf','fox','panda','polarBear'].includes(k)?'white':'muzzle');f(-.05,headY+.11,front+.1,.10,.065,.025,'black');}
-if(!bird&&!['bee','frog','turtle'].includes(k)){let earH=k==='rabbit'?.55:k==='donkey'?.32:long?.22:.15;for(let sign of [-1,1]){f(sign*hw*.38-.065,headY+hh-.02,d*.40,.13,earH,.13,k==='panda'?'black':k);if(['cow','goat','mooshroom'].includes(k))f(sign*hw*.48-.045,headY+hh+.08,d*.40,.09,.20,.09,'horn');}}
-if(k==='sheep')f(-w*.47,leg+.07,-d*.47,w*.94,bodyH+.04,d*.94,'sheepWool');
-if(k==='camel'){f(-w*.36,top-.02,-.28,w*.72,.25,.43,k);}
-if(k==='sniffer')f(-w*.46,top-.02,-d*.46,w*.92,.20,d*.8,'shell');
-if(k==='mooshroom')for(let z of [-.35,.08]){f(-.035,top,z,.07,.15,.07,'white');f(-.14,top+.13,z-.08,.28,.10,.25,'red');}
-if(bird||k==='bee'){let flap=Math.sin(m.idle*(k==='bee'?27:5))*(k==='bee'?.9:.18);for(let sign of [-1,1])f(sign*w*.5-(sign<0?.11:0),leg+.12,-.20,.11,.35,.46,k==='bee'?'wing':k,flap*sign);}
-if(k==='bee'){for(let sign of [-1,1])f(sign*.16-.025,headY+hh,d*.45,.05,.19,.05,'black');}
-else if(k==='turtle'){for(let i=0;i<4;i++)f(i%2?.30:-.52,.02,i<2?.21:-.41,.23,.10,.34,'turtle',Math.sin(m.phase+i*Math.PI)*.16*m.walk);}
-else {for(let i=0;i<(bird?2:4);i++){let lw=bird?.075:w*.20,x=i%2?w*.25-lw/2:-w*.25-lw/2,z=bird?-.05:i<2?d*.31:-d*.38,rot=Math.sin(m.phase+(i===0||i===3?0:Math.PI))*.44*m.walk;f(x,0,z,lw,leg,.14,feet,rot);if(bird)f(x-.025,0,z,.12,.05,.25,'beak',rot);}}
-if(!['bee','frog','turtle'].includes(k)){let tail=['fox','cat','ocelot','wolf'].includes(k)?.57:long?.43:.14;f(-.07,leg+bodyH*.65,-d/2-tail,.14,.14,tail,k==='horse'?'mane':k,Math.sin(m.idle*3)*.12);}
-}if(!out.length)return;gl.bindBuffer(gl.ARRAY_BUFFER,mobBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(out),gl.DYNAMIC_DRAW);gl.vertexAttribPointer(A,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(D,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,out.length/6);}
+}
+if(!out.length)return;gl.bindBuffer(gl.ARRAY_BUFFER,mobBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(out),gl.DYNAMIC_DRAW);gl.vertexAttribPointer(A,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(D,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,out.length/6);
+}
 
 function translucent(id){return id===7||/glass|water source|salt water|muddy water/.test(names[id]?.toLowerCase()||'')&&!/tank|cauldron/.test(names[id]?.toLowerCase()||'')}
 function mesh(q){let out=[],alpha=[];for(let y=0;y<H;y++)for(let z=0;z<C;z++)for(let x=0;x<C;x++){let id=q.a[idx(x,y,z)];if(!id||!defs[id])continue;let X=q.cx*C+x,Z=q.cz*C+z,transparent=translucent(id);for(let box0 of defs[id].boxes)for(let [n,v,shade] of faces){let box=id===7?[0,0,0,1,.88,1]:box0,xx=x+n[0],yy=y+n[1],zz=z+n[2],other=xx>=0&&xx<C&&zz>=0&&zz<C&&yy>=0&&yy<H?q.a[idx(xx,yy,zz)]:get(X+n[0],yy,Z+n[2]);if(defs[id].shape==='cube'&&other&&defs[other]?.shape==='cube'&&(!translucent(other)||other===id)&&(!/leaves/.test(names[other].toLowerCase())||other===id)&&(!transparent||other===id))continue;let tile=tiles[id][n[1]===1?0:n[1]===-1?2:n[2]===-1?3:n[0]===1?4:n[0]===-1?5:1],t=n[1]===1?1:n[1]===-1?.55:n[0]?.77:.88;for(let j of [0,1,2,0,2,3]){let vx=box[0]+v[j][0]*(box[3]-box[0]),vy=box[1]+v[j][1]*(box[4]-box[1]),vz=box[2]+v[j][2]*(box[5]-box[2]);let u=n[0]?vz:vx, vv=n[1]?vz:1-vy;let ao=1;if(!transparent&&n[1]===1){let sx=v[j][0]?1:-1,sz=v[j][2]?1:-1;ao-=.10*(Number(solid(get(X+sx,y+1,Z)))+Number(solid(get(X,y+1,Z+sz))))} (transparent?alpha:out).push(X+vx,y+vy,Z+vz,t*ao, (tile[0]+.5+u*15)/2048,(tile[1]+.5+vv*15)/2048)}}}if(!q.buffer)q.buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,q.buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(out),gl.STATIC_DRAW);q.count=out.length/6;if(!q.alpha)q.alpha=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,q.alpha);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(alpha),gl.STATIC_DRAW);q.alphaCount=alpha.length/6;q.dirty=false}function mul(a,b){let c=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)c[i*4+j]+=a[k*4+j]*b[i*4+k];return c}function view(){let cy=Math.cos(p.yaw),sy=Math.sin(p.yaw),cp=Math.cos(p.pitch),sp=Math.sin(p.pitch),x=p.x,y=p.y+1.62,z=p.z;let r=[-cy,0,sy],u=[-sy*sp,cp,-cy*sp],f=[-sy*cp,-sp,-cy*cp];return new Float32Array([r[0],u[0],f[0],0,r[1],u[1],f[1],0,r[2],u[2],f[2],0,-r[0]*x-r[1]*y-r[2]*z,-u[0]*x-u[1]*y-u[2]*z,-f[0]*x-f[1]*y-f[2]*z,1])}const outlineProgram=gl.createProgram();gl.attachShader(outlineProgram,shader(gl.VERTEX_SHADER,'attribute vec3 a;uniform mat4 m;void main(){gl_Position=m*vec4(a,1.);}'));gl.attachShader(outlineProgram,shader(gl.FRAGMENT_SHADER,'precision mediump float;uniform vec4 color;void main(){gl_FragColor=color;}'));gl.linkProgram(outlineProgram);const outlineBuffer=gl.createBuffer(),outlineA=gl.getAttribLocation(outlineProgram,'a'),outlineM=gl.getUniformLocation(outlineProgram,'m'),outlineColor=gl.getUniformLocation(outlineProgram,'color');
